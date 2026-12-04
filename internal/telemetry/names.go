@@ -2,7 +2,7 @@
 // Source: metric-names.yaml
 //
 // Run `make gen-names` to regenerate after editing the schema.
-// Run `make check-names` (CI does this) to fail-fast if the schema
+// Run `make check-names` to fail fast if the schema
 // has been edited without regenerating.
 
 package telemetry

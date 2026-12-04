@@ -1,8 +1,8 @@
 # Release lifecycle
 
-This repo is paired with `../book/` in the Tanenbaum/MINIX model. Each
-book version maps to a chapter range and to a release branch + tag in
-this repo:
+This repo is the reference implementation for *Self-Hosted LLM Inference*
+(Apress, 2026), in the Tanenbaum/MINIX model. Each book version maps to a
+chapter range and to a release branch + tag in this repo:
 
 | Book version | Chapters    | Branch          | Initial tag |
 | ------------ | ----------- | --------------- | ----------- |
@@ -116,8 +116,7 @@ get the fix. Never re-tag an existing version — readers who pinned to
   on `main` touched `CP_VERSION` / `CP_BRANCH`, the cherry-pick will
   flip the release branch's labels. Fix in the same commit (use
   `git cherry-pick --no-commit`, edit the env file, then `git commit`).
-- `metric-names.tex` (in book repo) and `internal/telemetry/names.go`
-  are paired generated artifacts; cherry-picks that change one must
-  carry the other.
+- `internal/telemetry/names.go` is generated from `metric-names.yaml`;
+  cherry-picks that change the YAML must carry the regenerated file.
 - `gen/` proto code is committed; cherry-picks that change `protos/`
   must carry the regenerated `gen/` files.

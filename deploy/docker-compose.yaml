@@ -122,7 +122,7 @@ services:
     # because Docker Hub's otel/opentelemetry-collector-contrib has had
     # spotty arm64 publishing; running on Apple Silicon hits "exec
     # /otelcol-contrib: no such file or directory" with the Hub image.
-    image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:${OTEL_COLLECTOR_VERSION:-0.110.0}
+    image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:${OTEL_COLLECTOR_VERSION:-0.119.0}
     command: ["--config=/etc/otelcol-contrib/config.yaml"]
     volumes:
       - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
@@ -152,7 +152,7 @@ services:
   # `make clean` wipes them together. Production swaps each for a
   # hosted equivalent (Grafana Cloud, Honeycomb, Datadog, etc.).
   tempo:
-    image: grafana/tempo:${TEMPO_VERSION:-2.6.0}
+    image: grafana/tempo:${TEMPO_VERSION:-2.7.0}
     command: ["-config.file=/etc/tempo.yaml"]
     volumes:
       - ./tempo-config.yaml:/etc/tempo.yaml:ro
@@ -160,7 +160,7 @@ services:
     restart: unless-stopped
 
   loki:
-    image: grafana/loki:${LOKI_VERSION:-3.2.0}
+    image: grafana/loki:${LOKI_VERSION:-3.3.0}
     # Loki >= v2.7 runs as UID 10001 by default. The named volume
     # below gets created with root ownership the first time, which
     # leads to "permission denied" trying to mkdir /var/loki/rules.
@@ -174,7 +174,7 @@ services:
     restart: unless-stopped
 
   mimir:
-    image: grafana/mimir:${MIMIR_VERSION:-2.13.0}
+    image: grafana/mimir:${MIMIR_VERSION:-2.14.0}
     command: ["-config.file=/etc/mimir.yaml"]
     volumes:
       - ./mimir-config.yaml:/etc/mimir.yaml:ro
@@ -182,7 +182,7 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:${GRAFANA_VERSION:-11.3.0}
+    image: grafana/grafana:${GRAFANA_VERSION:-11.4.0}
     depends_on: [tempo, loki, mimir]
     ports:
       - "3000:3000"
