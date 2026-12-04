@@ -184,3 +184,7 @@ Captured here so the architecture's intentional gaps are obvious:
 - Unit tests run with `go test ./...`. Backends package has 11 httptest-mocked tests covering happy path, error mapping, context cancellation, decode failures.
 - Integration smoke tests in `tests/smoke/` with `//go:build smoke` build tag. Run via `make smoke` against the live stack. Decode responses into production types so schema drift surfaces as a typed test failure.
 - No bash scripts for behavior tests — see [CLAUDE.md](CLAUDE.md).
+
+## A read that depends on privileged inputs is a service operation
+
+The test for what needs an RPC is *where the inputs live*, not whether the call writes. Provider credentials live in the daemon's environment and the state file is the daemon's, so a verb reading either belongs behind the wire contract even when it mutates nothing. Applying the write-shaped test instead ("does the daemon hold the state lock") shipped the same bug twice: `iplane capacity` answered from the CLI host while claiming to have asked a remote control plane (#304), and `iplane model ls` refused to list because a daemon was running (#307). A lock-free *local* read is safe because `stores/file` writes through a temp file and an atomic rename, so a reader without the flock is stale and never torn; that safety depends on the rename and would quietly stop holding if a write path skipped it.
