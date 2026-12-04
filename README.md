@@ -59,6 +59,8 @@ make smoke      # Go integration tests against the live stack
 
 See `Makefile` for the full target list, or run `make help`.
 
+Every `iplane` subcommand is listed in [docs/cli.md](docs/cli.md), and every environment variable, including the provider API keys, in [docs/env.md](docs/env.md).
+
 ## Repository layout
 
 ```
