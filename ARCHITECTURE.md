@@ -99,7 +99,7 @@ split a configuration change, not a refactor.
 | Path                 | Role                                                         |
 | -------------------- | ------------------------------------------------------------ |
 | `cmd/controlplane/`  | Binary entrypoint. Loads config, inits telemetry, starts gRPC server, builds HTTP layer, runs via servicekit graceful runner. |
-| `cmd/gennames/`      | Code-gen tool: `metric-names.yaml` → `internal/telemetry/names.go` + `book/src/styles/metric-names.tex`. |
+| `cmd/iplane/cmd/gen_names.go` | Code-gen tool (`iplane gen-names`): `metric-names.yaml` → `internal/telemetry/names.go`. |
 | `protos/`            | Buf-managed proto sources. `buf.yaml` (deps), `buf.gen.yaml` (plugins), `Makefile` (`gen` / `lint` / `deps`). |
 | `gen/go/`            | Generated proto code (protobuf + gRPC + connect-rpc + grpc-gateway). Committed. |
 | `internal/backends/` | Backend interface + vLLM implementation. Transport-agnostic Go types; the engine adapter layer. |
@@ -112,16 +112,16 @@ split a configuration change, not a refactor.
 | `examples/` | Runnable demokit walkthroughs. `01-end-to-end/` drives the gRPC client; `02-cli-end-to-end/` drives the `iplane` binary; `03-deploy-end-to-end/` carries the full chapter-6 flow (provision → deploy → chat → destroy). |
 | `deploy/`            | docker-compose + observability configs (OTel collector, Tempo, Loki, Mimir, Grafana provisioning). |
 | `tests/smoke/`       | Go integration tests with `//go:build smoke` tag. Decode responses into the same `backends` types the production code uses. |
-| `metric-names.yaml`  | Canonical OTel name vocabulary (paired with book). |
-| `pinned-versions.env`| Model + engine + stack version pins (paired with book). |
+| `metric-names.yaml`  | Canonical OTel name vocabulary. |
+| `pinned-versions.env`| Model + engine + stack version pins. |
 | `providers.yaml`     | Multi-provider rate table for cost gauges. |
 
 ## Code-generation tiers
 
 The project distinguishes two tiers of name management:
 
-1. **Code-gen tier** (vocabularies that grow): metric/attribute/label names. Source: `metric-names.yaml`. Generated to Go consts and LaTeX commands. `make check-names` is a CI gate.
-2. **Manual + drift-check tier** (small bounded sets): version strings, model IDs, engine version, branch names. Source: `pinned-versions.env` + book's `pinned-versions.tex`. `make check-pins` is a CI gate.
+1. **Code-gen tier** (vocabularies that grow): metric/attribute/label names. Source: `metric-names.yaml`. Generated to Go consts. `make check-names` fails when `names.go` is stale.
+2. **Manual + drift-check tier** (small bounded sets): version strings, model IDs, engine version, branch names. Source: `pinned-versions.env`. `make check-pins` fails when a `${VAR:-fallback}` in `deploy/docker-compose.yaml` drifts from its pin.
 
 See [CLAUDE.md](CLAUDE.md) for the commands.
 

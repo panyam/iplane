@@ -2,13 +2,11 @@
 #
 # This file is the single source of truth for any name that appears in
 # Go code, chapter prose, dashboards, alert rules, or PromQL queries.
-# Drift between code and prose is silently corrosive (the chapter says
-# X, the metric is named Y, the dashboard returns nothing) -- code-gen
-# from one source eliminates the failure mode by construction.
+# Drift between code and dashboards shows up only as an empty graph, so
+# the code's names are generated from this file and tests/dashboards
+# checks every panel against it.
 #
-# Run `make gen-names` (or `go generate ./...`) to regenerate:
-#   - inference_plane/internal/telemetry/names.go      (Go constants)
-#   - book/src/styles/metric-names.tex                  (LaTeX commands)
+# Run `make gen-names` to regenerate internal/telemetry/names.go.
 #
 # Naming conventions:
 #   - Metric instruments use dotted OTel hierarchy: inference.requests.total

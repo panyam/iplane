@@ -83,8 +83,8 @@ deploy/
   grafana/            provisioned dashboards and datasources
   *-config.yaml       per-component configuration
 tests/smoke/          Go integration tests (build-tag gated)
-metric-names.yaml     canonical OTel name vocabulary (paired with book)
-pinned-versions.env   model + engine + stack versions (paired with book)
+metric-names.yaml     canonical OTel name vocabulary
+pinned-versions.env   model + engine + stack versions
 providers.yaml        multi-provider rate table for cost gauges
 ```
 

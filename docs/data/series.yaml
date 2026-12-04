@@ -12,9 +12,7 @@
 #   predicted  computed from a stated model. Printable IF labelled as a
 #              prediction in the prose, because it is a falsifiable claim
 #              rather than a reported observation
-#   simulated  invented so prose can be drafted. NEVER prints. `make
-#              gen-series` renders these with a visible marker and a release
-#              build refuses while any remain
+#   simulated  invented so prose can be drafted. NEVER prints
 #   pending    planned, no numbers yet
 #
 # Flipping simulated -> measured requires adding an artifact whose numbers

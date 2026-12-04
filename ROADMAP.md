@@ -1,6 +1,6 @@
 # iplane Roadmap
 
-This document tracks the feature scope of `inference_plane` against the chapters in `../book/` that consume it. It pairs with [ARCHITECTURE.md](ARCHITECTURE.md) (the *current* design) and the book's [master_outline.md](../book/master_outline.md) (the chapter sequence that drives feature requirements).
+This document tracks the feature scope of `inference_plane` against the chapters of *Self-Hosted LLM Inference* that consume it. It pairs with [ARCHITECTURE.md](ARCHITECTURE.md) (the *current* design). The book's chapter sequence drove the feature requirements.
 
 **Detail levels:**
 
@@ -8,7 +8,7 @@ This document tracks the feature scope of `inference_plane` against the chapters
 - **Medium** — versions one or two ahead. Features are named and mapped to chapters; design decisions are listed but not resolved.
 - **Low** — versions further out. Capability promises only. Filled in when they become active.
 
-**Cadence:** iplane leads chapter writing by one or two phases. End each phase with a four-act sketch (see `../book/REVIEWS.md` § *Chapter Structure*) for the chapter that consumes it. If we cannot sketch the manual path or the iplane move in two paragraphs, the primitive needs another pass before we move on. Manual paths are often *discovered* during phase work — capture them in the chapter draft as they surface, not at write-up time.
+**Cadence:** iplane leads chapter writing by one or two phases. End each phase with a four-act sketch for the chapter that consumes it. If we cannot sketch the manual path or the iplane move in two paragraphs, the primitive needs another pass before we move on. Manual paths are often *discovered* during phase work — capture them in the chapter draft as they surface, not at write-up time.
 
 **Tag convention:** `release/vX.Y` branches as today (per `RELEASE.md`), plus per-chapter immutable tags `chNN-final` cut from the branch when each chapter's content lands. The book's `\cptag` macro references the chapter tag; `\cpbranch` references the maintained branch. For v0.1 (one-chapter version), `ch06-final` ≡ `v0.1.0`.
 
@@ -148,8 +148,7 @@ Part IV was restructured 2026-08-17 around a single capstone approached
 from the large end: take the biggest open-weight model that exists, work
 backwards through the vendors, hardware, engines, quantization and staging
 needed to make it serve, then measure what it costs per session as
-concurrency rises. Plan docs are `../book/part4_outline.md`,
-`part4_roadmap.md` and `part4_tickets.md`; the ticket breakdown is epic
+concurrency rises. The plan docs lived in the book repo; the ticket breakdown is epic
 #361.
 
 ### Phase 1 — MoE awareness and the measurement harness (no hardware)
@@ -509,5 +508,3 @@ Recorded so we (and readers) know we considered them and chose not to build them
 ## Updating this document
 
 When a phase moves `designed → active → done`, update the row and adjust the capability bullets at the top of the version section. When a `chNN-final` tag is cut, snapshot `capabilities.yaml` accordingly.
-
-For the four-act narrative pattern each chapter follows, see `../book/REVIEWS.md` § *Chapter Structure*.
