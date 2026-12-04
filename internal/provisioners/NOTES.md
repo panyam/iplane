@@ -406,3 +406,11 @@ needs none of them, and it answers on deploys where the shell cannot.
 `InterconnectHealth` and `StagingProgress`. That is three signals now where
 absent and zero had to be kept apart, which makes it a rule rather than a
 coincidence: a fabricated zero looks exactly like a confident measurement.
+
+## An optional capability a provider does not implement is indistinguishable from one it opted out of
+
+`ensureProviderKey`, `WaitForInstanceReady` and the `FailureReporter` guard all no-op silently for a provider that does not satisfy the interface, which is correct for `local` and `external` and catastrophic for an adapter that just never got around to it. Lambda's package doc claimed a `KeyRegistrar` and there was none, so the VM booted holding whichever key the account listed first while the deploy path presented iplane's own; each half is right on its own and only the pair is wrong, which is why no unit test saw it (#427). When adding an adapter, assert the capabilities it is supposed to satisfy: `var _ provisioners.SSHReadyWaiter = (*Provider)(nil)` costs a line and fails the build.
+
+## Check an adapter's decode against the vendor's published schema, not against its own fixtures
+
+A `json` tag naming a field the vendor does not publish decodes to the zero value on every response, and a fabricated zero looks exactly like a measurement. A status the vendor publishes and the adapter's switch omits falls to the default, which for `mapLambdaState` meant a reclaimed box read as PENDING and the caller waited out the full engine-ready deadline. `internal/provisioners/lambdalabs/testdata/openapi-shapes.json` records the vendor's OpenAPI document trimmed to the shapes the adapter decodes, and `schema_test.go` checks both directions. RunPod and Vast have no equivalent yet.

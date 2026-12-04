@@ -409,3 +409,11 @@ than on `successes`, because the two can describe different populations.
 Note that `ttft_samples` may now exceed `successes`. A truncated request
 contributes a real time-to-first-token, since the first token genuinely
 arrived, while contributing no completed request.
+
+## Four measurement bugs in one session, all the control plane describing itself
+
+The router buffered streamed responses so TTFT collapsed onto total latency (#441, fixed upstream in servicekit v0.1.5, where `RequestLogger` wrapped the `ResponseWriter` and dropped `http.Flusher`). The loadgen parsed only chat-shaped frames while `--chat-fraction` sent most traffic to `/v1/completions`, discarding 60% of samples, and the mock answered **both** endpoints in the chat shape so nothing could catch it (#437). The health poller could not tell a saturated engine from a dead one and quarantined a working deployment mid-run (#449). A request the measurement window closed on was counted as a success (#451). Each returned HTTP 200 throughout. **When a number looks wrong, suspect the path before the engine**, and check it by measuring the same thing direct and through the proxy: same mock, same flags, that comparison located #441 in two minutes.
+
+## The pre-flight is a micro-sweep, and it uses a short prompt whatever the run measures
+
+Checking for a 200 is not a check on the measurement: all four defects above returned 200. It runs 30s at concurrency 1 and reads the columns the run is about to collect. It deliberately does **not** use the run's own context length, because at 120k a request takes ~18s and a 30s window can complete none, which would tear down a healthy deploy after the weights were paid for.
