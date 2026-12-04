@@ -6,6 +6,7 @@ import (
 
 	provisionerv1 "github.com/inference-book/inference-plane/gen/go/provisioner/v1"
 	"github.com/inference-book/inference-plane/internal/provisioners"
+	"github.com/inference-book/inference-plane/internal/provisioners/external"
 	"github.com/inference-book/inference-plane/internal/provisioners/stores/file"
 )
 
@@ -147,11 +148,19 @@ func TestDeployIgnoresAnArchitectureItDoesNotKnow(t *testing.T) {
 
 // Somebody else's engine on somebody else's hardware. We never chose the
 // cards, so there is nothing to constrain and no reason to spend a call.
+// The replica carries requirements with no architecture, so the external
+// guard is the only thing standing between this deploy and the registry.
 func TestDeployDoesNotAskForAnExternalDeploy(t *testing.T) {
 	src := &stubArchSource{arches: []string{"amd64"}}
-	svc, _ := archSvc(t, src)
+	store, err := file.Open(t.TempDir(), "default")
+	if err != nil {
+		t.Fatalf("file.Open: %v", err)
+	}
+	svc := provisioners.New([]provisioners.Provider{external.New()}, store, "default",
+		provisioners.WithKeyStore(newKeyStore(t)),
+		provisioners.WithImageArchSource(src))
 
-	_, _ = svc.CreateDeployment(context.Background(), &provisionerv1.CreateDeploymentRequest{
+	resp, err := svc.CreateDeployment(context.Background(), &provisionerv1.CreateDeploymentRequest{
 		Deployment: &provisionerv1.Deployment{
 			Id: "attached", Image: "vllm/vllm-openai:v0.7.0",
 			Model: "Qwen/Qwen2.5-0.5B-Instruct", EnginePort: 8000,
@@ -159,9 +168,17 @@ func TestDeployDoesNotAskForAnExternalDeploy(t *testing.T) {
 		ReplicasSpec: []*provisionerv1.ReplicaSpec{{
 			Provider:       provisioners.ProviderExternal,
 			EngineEndpoint: "http://10.0.0.9:8000",
+			Requirements:   &provisionerv1.ResourceRequirements{},
 			Replicas:       1,
 		}},
+		Wait: true,
 	})
+	if err != nil {
+		t.Fatalf("CreateDeployment: %v", err)
+	}
+	if got := resp.GetDeployment().GetState(); got != provisionerv1.DeploymentState_DEPLOYMENT_STATE_RUNNING {
+		t.Fatalf("state = %s (%s), want RUNNING", got, resp.GetDeployment().GetFailureReason())
+	}
 	if len(src.asked) != 0 {
 		t.Errorf("asked %v for a deploy onto hardware iplane did not choose", src.asked)
 	}

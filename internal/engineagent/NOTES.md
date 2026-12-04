@@ -1,0 +1,5 @@
+# engineagent notes
+
+## Interconnect health (Ch 10)
+
+A tensor-parallel group that loses one NVLink keeps serving *correct* tokens at a fraction of the speed, and nothing else in the system can see it: `/health` says serving (true), in-flight counts look normal, no memory or utilisation gauge moves. `internal/engineagent/nvlink.go` reads `nvidia-smi nvlink -s`; `provisionerv1.InterconnectHealth` rides on `EngineNode` (per node, since links are one machine's hardware); `iplane fleet status` shows a LINKS column. **`available=false` is the load-bearing field**: a PCIe box and a container without the NVIDIA tooling both mean *no reading*, never *zero links up* — collapse that and every PCIe pool invents a fault. The threshold is deliberately just "fewer up than reported"; a link up but *retrying hard* needs per-link error counters and a threshold nobody can yet calibrate. Composed via `engineagent.AnyDegraded`, because `HTTPProbe` structurally cannot return Degraded. Simulate GPU-free with `iplane mock-engine --links 8 --degrade-after 10s`.
