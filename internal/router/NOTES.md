@@ -3,6 +3,10 @@
 Lore for the data path. Read this before trusting a field on a Deployment
 or assuming a demo's default.
 
+## The router forwards a request's body and the engine's reply byte for byte
+
+The flat route reads only `model` from the body, to pick a deployment, and replays the buffered bytes to the engine. The deploy-id route never reads the body. `tokenCountingWriter` parses usage from the reply, but only after writing each byte to the client. So a field iplane has no type for, such as vLLM's `seed`, `chat_template_kwargs`, `structured_outputs` or `logprobs`, reaches the engine as sent, and the reply's `logprobs` come back. OpenAI clients rely on this; chakra's Qwen3 runs turn thinking off with `chat_template_kwargs` (panyam/chakra#438). The typed `backends.GenerateRequest` drops these fields, but it serves only v0.1's built-in inference path. Pinned on all three routes, queued included, by `TestFieldsTheRouterDoesNotKnowReachTheEngine` and `TestStreamedLogprobsComeBackAsSent`.
+
 ## Scheduler defaults to OFF
 
 `router.queue.servicers` defaults to `0` in `deploy/config.yaml`, which means no scheduler is constructed and the router takes the direct-forward path (Beat 1 behavior). The v0.2 release/v0.2 snapshot ships with this default to avoid surprising operators on existing deploys; demo 05 requires `servicers > 0` (and `in_flight_cap > 0` for the queue-pressure story to be visible). Documented in `examples/05-fair-queueing/README.md`'s troubleshooting section.
