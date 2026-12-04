@@ -3,7 +3,7 @@
 //
 //	iplane serve       run the control plane server
 //	iplane load        fire synthetic traffic for demos / dashboard authoring
-//	iplane gen-names   regenerate the OTel name vocabulary (Go consts + book LaTeX)
+//	iplane gen-names   regenerate the OTel name vocabulary (Go consts)
 //
 // Subcommand wiring lives in cmd/iplane/cmd/. main is intentionally thin
 // so the docker image's ENTRYPOINT can be ["/app/iplane", "serve"] and
