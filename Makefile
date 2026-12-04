@@ -1,4 +1,4 @@
-.PHONY: build up down infra-up infra-down rebuild pull smoke load logs dashboards clean check-pins help install examples dist dist-checksums dist-clean gen-series check-series check-series-print-ready
+.PHONY: build up down infra-up infra-down rebuild pull smoke load logs dashboards clean check-pins help install examples dist dist-checksums dist-clean check-series
 
 PKG    := ./cmd/iplane
 BINARY := iplane
@@ -135,59 +135,29 @@ dashboards: ## Open the Grafana UI in the default browser
 	@command -v open >/dev/null && open http://localhost:3000 || true
 
 # ── Pinning ─────────────────────────────────────────────────────────────
-check-pins: ## Verify pinned-versions.env matches the book's pinned-versions.tex
-	@PIN_TEX=../book/src/styles/pinned-versions.tex \
-	 PIN_ENV=pinned-versions.env \
-	 sh ../book/scripts/check-pins.sh
+check-pins: ## Verify docker-compose's version fallbacks match pinned-versions.env
+	go test ./tests/pins/
 
-gen-names: ## Regenerate names.go and metric-names.tex from metric-names.yaml
+gen-names: ## Regenerate internal/telemetry/names.go from metric-names.yaml
 	go run ./cmd/iplane gen-names
 
-# The two generated files live in different repos, so each is checked against the
-# repo it belongs to.  Handing git one pathspec inside this worktree and one
-# outside it drops git out of "filter this diff" mode and makes it compare the two
-# files directly, which always differs.  The book is a sibling checkout and may be
-# absent (fresh clone, no book alongside); then its half cannot be verified here.
-BOOK_DIR  := ../book
-NAMES_GO  := internal/telemetry/names.go
-NAMES_TEX := src/styles/metric-names.tex
-NULL      := /dev/null
+NAMES_GO := internal/telemetry/names.go
 
-check-names: ## Verify generated name files are up-to-date with the YAML schema (CI runs this)
-	@if [ -d $(BOOK_DIR)/.git ]; then \
-		go run ./cmd/iplane gen-names; \
-	else \
-		go run ./cmd/iplane gen-names --tex-out $(NULL); \
-	fi
+check-names: ## Verify names.go is up-to-date with metric-names.yaml
+	@go run ./cmd/iplane gen-names
 	@if ! git diff --quiet -- $(NAMES_GO); then \
 		echo "ERROR: $(NAMES_GO) is out of sync with metric-names.yaml."; \
 		echo "Run 'make gen-names' and commit the result."; \
 		git diff --stat -- $(NAMES_GO); \
 		exit 1; \
 	fi
-	@if [ -d $(BOOK_DIR)/.git ]; then \
-		if ! git -C $(BOOK_DIR) diff --quiet -- $(NAMES_TEX); then \
-			echo "ERROR: the book's $(NAMES_TEX) is out of sync with metric-names.yaml."; \
-			echo "Run 'make gen-names' here, then commit the result in the book repo."; \
-			git -C $(BOOK_DIR) diff --stat -- $(NAMES_TEX); \
-			exit 1; \
-		fi; \
-	else \
-		echo "note: $(BOOK_DIR) is not checked out; the book's LaTeX output was not verified."; \
-	fi
-	@echo "name files in sync with metric-names.yaml"
+	@echo "$(NAMES_GO) in sync with metric-names.yaml"
 
 # ── Architectural constraints ───────────────────────────────────────────
-gen-series: ## Regenerate the book's Part IV value macros from docs/data/series.yaml
-	go run ./cmd/iplane gen-series
-
-check-series: ## Verify every "measured" Part IV figure matches its artifact (CI runs this)
+check-series: ## Verify every "measured" Part IV figure matches its artifact
 	go test ./internal/series/
 
-check-series-print-ready: ## Fail while any Part IV figure a chapter cites is still simulated
-	go run ./cmd/iplane gen-series --fail-on-simulated
-
-check-constraints: ## Verify CONSTRAINTS.md architectural rules (CI runs this)
+check-constraints: ## Verify CONSTRAINTS.md architectural rules
 	@matches=$$(grep -rln '"github.com/inference-book/inference-plane/internal/provisioners"' internal/router internal/dataplane 2>/dev/null || true); \
 	if [ -n "$$matches" ]; then \
 		echo "ERROR: CP/DP-1 violation -- data-plane code imports internal/provisioners directly."; \

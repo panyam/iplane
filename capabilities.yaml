@@ -189,10 +189,9 @@ snapshots:
         notes: |
           `docs/data/series.yaml` plus `make check-series`, which re-derives
           every figure marked measured from the artifact its entry names and
-          fails past half a percent. `make check-series-print-ready` refuses
-          a release while any cited figure is still simulated. The failure
-          this guards against is that a chapter drafted against placeholders
-          reads exactly like one drafted against measurements.
+          fails past half a percent. The failure this guards against is
+          that a chapter drafted against placeholders reads exactly like one
+          drafted against measurements.
       - name: Rate-free figures
         status: shipped
         notes: |
