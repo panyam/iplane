@@ -170,3 +170,9 @@ check-constraints: ## Verify CONSTRAINTS.md architectural rules
 # ── Cleanup ─────────────────────────────────────────────────────────────
 clean: ## Remove build artifacts and local data volumes
 	rm -rf bin dist tmp deploy/data
+
+check-binaries: ## Fail if an executable, an archive, or a binary file over 1 MB is tracked
+	scripts/local-ci check-binaries
+
+hooks: ## Install local-ci's pre-commit and pre-push hooks
+	scripts/local-ci install-hook
